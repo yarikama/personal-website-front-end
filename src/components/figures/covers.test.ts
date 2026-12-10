@@ -67,8 +67,27 @@ describe('grow, the GNN scheduling cover', () => {
   })
 })
 
-describe('the featured projects', () => {
-  it('each have a drawn cover', () => {
+describe('the works', () => {
+  it('each have a drawn cover, and no two share one', () => {
+    const slugs = [
+      'homelab-self-hosted-llm-platform',
+      'prompt-aware-image-token-pruning',
+      'defending-llm-agents-against-tool-schema-poisoning',
+      'cross-size-generalization-gnn-job-shop-scheduling',
+      'agentic-hybrid-graph-vector-rag-system',
+      'multi-agent-ai-system-with-rag',
+      'relational-database-engine-from-scratch',
+      'ricebook-full-stack-social-network',
+      'chat-bar-real-time-multiplayer-game-server',
+      'ai-fitness-motion-classification-with-mediapipe',
+      'elderly-care-map-platform',
+      'bayesian-optimization-genetic-algorithm-job-shop-scheduling',
+      'ai-game-agents-tetris-arena',
+    ]
+    const covers = slugs.map(figureOf)
+    expect(covers.every(Boolean)).toBe(true)
+    expect(new Set(covers.map((f) => f!.name)).size).toBe(slugs.length)
+
     expect(figureOf('prompt-aware-image-token-pruning')).toBe(keepFig.keep)
     expect(figureOf('defending-llm-agents-against-tool-schema-poisoning')).toBe(rockerFig.rocker)
     expect(figureOf('cross-size-generalization-gnn-job-shop-scheduling')).toBe(growFig.grow)
