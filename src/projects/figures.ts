@@ -12,7 +12,7 @@ import { rocker } from '../components/figures/rocker'
 import { spout } from '../components/figures/spout'
 import { table } from '../components/figures/table'
 import { thread } from '../components/figures/thread'
-import { zipper } from '../components/figures/zipper'
+import { platters } from '../components/figures/platters'
 import type { FigureDef } from '../components/figures/types'
 
 export const figures: Record<string, FigureDef> = {
@@ -22,7 +22,7 @@ export const figures: Record<string, FigureDef> = {
   'cross-size-generalization-gnn-job-shop-scheduling': grow,
   'agentic-hybrid-graph-vector-rag-system': spout,
   'multi-agent-ai-system-with-rag': catalog,
-  'relational-database-engine-from-scratch': zipper,
+  'relational-database-engine-from-scratch': platters,
   'ricebook-full-stack-social-network': thread,
   'chat-bar-real-time-multiplayer-game-server': table,
   'ai-fitness-motion-classification-with-mediapipe': lifts,

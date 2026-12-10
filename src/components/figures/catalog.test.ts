@@ -1,8 +1,24 @@
 import { describe, expect, it } from 'vitest'
-import { EXTREMES, K, NC, NR, P, catalog, front, openings, pick } from './catalog'
+import { EXTREMES, K, NC, NR, P, RX, catalog, front, lift, openings, pick, robotFor } from './catalog'
 
 describe('catalog, the multi-agent RAG cover', () => {
-  it('keeps every pose inside the 400 × 320 frame, the top and a fully open drawer included', () => {
+  it('sends the robot standing nearest a drawer\'s column, and on the lap each robot answers once', () => {
+    for (let j = 0; j < NR; j++) {
+      expect([0, 1, 2, 3].map((i) => robotFor(j * NC + i))).toEqual([0, 1, 1, 2])
+    }
+    expect(RX).toHaveLength(3)
+    const drawerOf = (name: string) => { const [i, j] = name.split('·').map(Number); return (j - 1) * NC + (i - 1) }
+    const stops = catalog.tour.filter((s) => s !== null)
+    expect(stops.map((s) => robotFor(drawerOf(pick(s)!)))).toEqual([0, 2, 1])
+  })
+
+  it('reaches higher for a higher drawer', () => {
+    expect(lift(0)).toBeGreaterThan(lift(NC))
+    expect(lift(NC)).toBeGreaterThan(lift((NR - 1) * NC))
+    expect(lift(0)).toBeLessThanOrEqual(180)
+  })
+
+  it('keeps every pose inside the 400 × 320 frame: the top, the floor, a fully open drawer, a raised arm', () => {
     for (const [x, y, z] of EXTREMES) {
       const [sx, sy] = P(x, y, z)
       expect(sx).toBeGreaterThanOrEqual(8)
@@ -20,7 +36,7 @@ describe('catalog, the multi-agent RAG cover', () => {
 
   it('walks a lap of three different drawers, then returns to rest', () => {
     const stops = catalog.tour.filter((s) => s !== null)
-    expect(stops.map(pick)).toEqual(['1·4', '4·3', '2·2'])
+    expect(stops.map(pick)).toEqual(['1·2', '4·3', '2·2'])
     expect(catalog.tour.at(-1)).toBeNull()
   })
 

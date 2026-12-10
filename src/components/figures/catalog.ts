@@ -1,30 +1,36 @@
 import {
-  Cam, facing, fit, poly, proj, prism, rings, ringAt, rrect, seg,
-  spring, stepS, disposer, mk, place, pointer, put, register, solid,
-  type FigureMount, type Ring, type Solid, type Spring, type Vec2, type Vec3,
+  Cam, circ, facing, fit, hull, poly, proj, prism, rad, rings, ringAt, rrect, seg,
+  spring, stepS, tween, tset, tval, tdone, disposer, mk, place, pointer, put, register, solid,
+  type FigureMount, type Ring, type Solid, type Spring, type Tween, type Vec2, type Vec3,
 } from '../../lib/hairline'
 import type { FigureDef } from './types'
 
 /**
  * Catalog, the cover of the multi-agent system with RAG: a card catalog, the
- * store the agents read from before they answer. The pointer is the question:
- * the three drawers nearest it slide out, the nearest furthest, and the rest
- * stay shut. At rest three drawers top right are open, the corner one furthest,
- * and it carries the bright edge. Drawn to Hairline's ten rules.
+ * store the agents read from before they answer, and three small robots, the
+ * agents, working it. The pointer is the question: the three drawers nearest
+ * it slide out, the nearest furthest, and the robot nearest that drawer
+ * reaches up to it. At rest the top corner drawer is out furthest, with the
+ * bright edge, and the robot beside it reaches. Drawn to Hairline's ten rules.
  */
 
 export const NC = 4, NR = 4, K = 3
-const CW = 24, RH = 14, F = 4, G = 1.4, D = 28, SHUT = 1.4, OUT = 20, REACH = 1
+const CW = 24, RH = 14, F = 4, G = 1.4, D = 24, SHUT = 1.4, OUT = 17, REACH = 1
 const W = NC * CW + 2 * F, H = NR * RH + 2 * F, BASE = 7, TOP = 3
 // Where the question is before anyone asks one, in drawer units (column, row from the top).
 const REST_Q: Vec2 = [3.3, 0.9]
+// The robots: where they stand on the floor in front of the drawers, and their body, head, arm and antenna.
+export const RX = [16, 52, 88]
+const RY = D + OUT + 10.5, Z0 = -BASE, BX = 5.2, BY = 4.4, BH = 12.5, HX = 6.2, HY = 5.4, HZ0 = Z0 + BH + 2.2, HZ1 = HZ0 + 8
+const ARM = 10.5, AR = 1.5, HAND = 2.3, SZ = Z0 + BH - 1.5, ANT = 5.5, IDLE = 30, FLOOR = 3
 
 export const EXTREMES: Vec3[] = [
   [-2, -2, H + TOP], [W + 2, -2, H + TOP], [W + 2, D + 2, H + TOP], [-2, D + 2, H + TOP],
-  [2, D - 2, -BASE], [W - 2, D - 2, -BASE],
+  [-8, -8, Z0 - FLOOR], [W + 8, -8, Z0 - FLOOR], [W + 8, RY + 9, Z0 - FLOOR], [-8, RY + 9, Z0 - FLOOR],
   [F, D + OUT, F], [W - F, D + OUT, F], [F, D + OUT, H - F], [W - F, D + OUT, H - F],
+  ...RX.map((x): Vec3 => [x, RY, HZ1 + ANT + 1]), ...RX.map((x): Vec3 => [x + BX + AR, RY, SZ + ARM + HAND]),
 ]
-const C = Cam(45, 0.5, 2.4)
+const C = Cam(45, 0.5, 2.1)
 fit(C, EXTREMES, 200, 166)
 export const P = proj(C)
 
@@ -66,6 +72,16 @@ export function pick(p: Vec2): string | null {
 /** The screen point of a drawer's shut front, its centre: where a hand would reach for it. */
 export const front = (i: number, j: number): Vec2 => P(F + (i + 0.5) * CW, D, H - F - (j + 0.5) * RH)
 
+/** The robot that answers a drawer (`j * NC + i`): the one standing nearest its column. */
+export function robotFor(n: number): number {
+  const x = F + ((n % NC) + 0.5) * CW
+  return RX.reduce((b, r, k) => (Math.abs(r - x) < Math.abs(RX[b] - x) ? k : b), 0)
+}
+/** How far the answering robot lifts its arm for a drawer, in degrees from hanging: the higher the drawer, the higher the reach. */
+export const lift = (n: number) => 100 + 18 * (NR - 1 - Math.floor(n / NC))
+
+type Robot = { x: number; arm: SVGPathElement; a: Tween; drawn: number }
+
 type Drawer = {
   n: number; x0: number; x1: number; z0: number; z1: number
   el: Solid; cards: SVGPathElement; label: SVGPathElement; pull: SVGEllipseElement; sp: Spring; drawn: number
@@ -76,6 +92,10 @@ const mount: FigureMount = ({ stage, svg, read }, value) => {
   let reach = value, at: Vec2 | null = null
   const faces = facing(C)
   const g = mk('g', {}, svg)
+
+  // The floor they all stand on.
+  const [fr, fi] = rings(-8, -8, W + 8, RY + 9, 8, 2)
+  put(solid(g), prism(P, faces, fr, fi, Z0 - FLOOR, Z0))
 
   // The plinth, then the carcass. Its top goes on last: it sits above every drawer.
   const [br, bi] = rings(2, 2, W - 2, D - 2, 3, 1)
@@ -101,6 +121,31 @@ const mount: FigureMount = ({ stage, svg, read }, value) => {
   const [tr, ti] = rings(-2, -2, W + 2, D + 2, 5, 1.6)
   put(solid(g), prism(P, faces, tr, ti, H, H + TOP))
 
+  // The robots, nearest the camera, so last; each from the floor up: body, neck, a head wider than the
+  // body with its visor on the side we see (they face the drawers), antenna, and the arm on the near side.
+  const robots: Robot[] = RX.map((x) => {
+    const [r0, i0] = rings(x - BX, RY - BY, x + BX, RY + BY, 2.2, 0.9)
+    put(solid(g), prism(P, faces, r0, i0, Z0, Z0 + BH))
+    put(solid(g), prism(P, faces, rrect(x - 1.8, RY - 1.8, x + 1.8, RY + 1.8, 1.5), null, Z0 + BH, HZ0))
+    const [r1, i1] = rings(x - HX, RY - HY, x + HX, RY + HY, 2, 0.9)
+    put(solid(g), prism(P, faces, r1, i1, HZ0, HZ1))
+    const zm = (HZ0 + HZ1) / 2
+    mk('path', { d: poly(rrect(RY - HY + 1.1, zm - 1.4, RY + 0.5, zm + 2, 1.3).map((q) => P(x + HX, q.u, q.v))), class: 'nf' }, g)
+    mk('path', { d: seg(P(x, RY, HZ1), P(x, RY, HZ1 + ANT)), class: 'nf sil' }, g)
+    place(mk('ellipse', { rx: 1.3 * C.S, ry: 1.3 * C.S, class: 'dot m' }, g), P(x, RY, HZ1 + ANT))
+    return { x, arm: mk('path', { class: 'sil' }, g), a: tween(IDLE), drawn: NaN }
+  })
+  const knob = circ(AR, 16), hand = circ(HAND, 16)
+  function drawArm(r: Robot, now: number) {
+    const a = tval(r.a, now)
+    if (a === r.drawn) return
+    r.drawn = a
+    // From the shoulder, swung toward the cabinet: 0° hangs down, 180° points straight up.
+    const sx = r.x + BX + AR, hy = RY - 0.5 - ARM * Math.sin(rad(a)), hz = SZ - ARM * Math.cos(rad(a))
+    const ends = knob.map((q) => P(sx + q.u, RY - 0.5 + q.v, SZ)).concat(hand.map((q) => P(sx + q.u, hy + q.v, hz)))
+    r.arm.setAttribute('d', poly(hull(ends)))
+  }
+
   function draw(d: Drawer) {
     const out = Math.max(SHUT, d.sp.x)
     if (out === d.drawn) return
@@ -120,16 +165,23 @@ const mount: FigureMount = ({ stage, svg, read }, value) => {
     place(d.pull, P(cx, y1, zm - 2))
   }
 
-  const B = register(stage, (dt) => {
+  const B = register(stage, (dt, now) => {
     let moving = false
     for (const d of drawers) { if (stepS(d.sp, dt)) moving = true; draw(d) }
+    for (const r of robots) { drawArm(r, now); if (!tdone(r.a, now)) moving = true }
     return moving
   })
   bag.add(B.unregister)
 
   // The drawer that stands out furthest takes the bright edge and the bright pull; every other pull is dim.
+  // The robot nearest it reaches for it; the others let their arms hang.
   function retarget(first: boolean) {
-    const o = openings(at ? cell(at) : REST_Q, reach), lead = o.indexOf(Math.max(...o))
+    const o = openings(at ? cell(at) : REST_Q, reach), lead = o.indexOf(Math.max(...o)), who = robotFor(lead)
+    const now = performance.now()
+    robots.forEach((r, k) => {
+      tset(r.a, k === who ? lift(lead) : IDLE, now, 0)
+      if (first) r.a.t0 = -1e9
+    })
     for (const d of drawers) {
       d.sp.t = o[d.n]
       if (first) d.sp.x = d.sp.t
@@ -153,8 +205,8 @@ const mount: FigureMount = ({ stage, svg, read }, value) => {
 
 export const catalog: FigureDef = {
   name: 'catalog',
-  label: 'A card catalog the agents read from: the three drawers nearest the question slide out, the nearest furthest.',
+  label: 'Small robots working a card catalog: the drawers nearest the question slide out, and the nearest robot reaches for the first.',
   value: REACH,
-  tour: [[125, 190], [248, 222], [166, 152], null],
+  tour: [[150, 114], [257, 193], [186, 132], null],
   mount,
 }
