@@ -4,7 +4,21 @@ import TechTable from '../ui/TechTable'
 import { techStack } from '../../data/techStack'
 import { usePrefersReducedMotion } from '../../hooks'
 
-const LLAMAINDEX_PRS = 14
+// Merged PRs per project; recount with
+// gh search prs --author=@me --merged --repo <owner/repo>
+const contributions = [
+  {
+    project: 'vLLM',
+    prs: 7,
+    detail: 'Multimodal inputs: video fps, NumPy and tensor images, PIL frames, Qwen3-VL, GLM',
+  },
+  {
+    project: 'LlamaIndex',
+    prs: 14,
+    detail: 'AWS Bedrock, Claude, Elasticsearch, Cohere, OpenAI, MCP Client, AI Agent Workflow',
+  },
+]
+const MOST_PRS = Math.max(...contributions.map((c) => c.prs))
 
 const education = [
   {
@@ -121,26 +135,25 @@ function FocusCard() {
   )
 }
 
-// LlamaIndex contributions; the PR count ticks up from zero on hover
+// Open-source contributions; on hover each PR count ticks up from zero
 function OpenSourceCard() {
   const [isHovered, setIsHovered] = useState(false)
-  const [prCount, setPrCount] = useState(0)
+  const [progress, setProgress] = useState(0)
   const animationRef = useRef<number | null>(null)
   const reduceMotion = usePrefersReducedMotion()
 
   useEffect(() => {
     if (isHovered && reduceMotion) {
-      // Jump straight to the final count instead of animating it
-      setPrCount(LLAMAINDEX_PRS)
+      // Jump straight to the final counts instead of animating them
+      setProgress(1)
     } else if (isHovered) {
       const duration = 800
       const startTime = performance.now()
 
       const animate = (currentTime: number) => {
-        const progress = Math.min((currentTime - startTime) / duration, 1)
-        const eased = 1 - Math.pow(1 - progress, 3) // ease-out
-        setPrCount(Math.round(eased * LLAMAINDEX_PRS))
-        if (progress < 1) {
+        const t = Math.min((currentTime - startTime) / duration, 1)
+        setProgress(1 - Math.pow(1 - t, 3)) // ease-out
+        if (t < 1) {
           animationRef.current = requestAnimationFrame(animate)
         }
       }
@@ -150,7 +163,7 @@ function OpenSourceCard() {
       if (animationRef.current) {
         cancelAnimationFrame(animationRef.current)
       }
-      setPrCount(0)
+      setProgress(0)
     }
 
     return () => {
@@ -160,6 +173,9 @@ function OpenSourceCard() {
     }
   }, [isHovered, reduceMotion])
 
+  // At rest the card shows the full counts; hovering replays them from zero
+  const shown = isHovered ? progress : 1
+
   return (
     <div
       className="p-6 rounded-2xl border border-zinc-200 dark:border-zinc-200/20 cursor-pointer transition-colors duration-300 hover:border-sage"
@@ -167,24 +183,26 @@ function OpenSourceCard() {
       onMouseLeave={() => setIsHovered(false)}
     >
       <p className="font-mono text-sm text-zinc-faded uppercase tracking-widest mb-4">Open Source Contributions</p>
-      <div className="flex justify-between items-center mb-1">
-        <span className="font-mono text-xs text-ink">LlamaIndex</span>
-        <span className="font-mono text-xs text-zinc-faded">
-          {isHovered ? prCount : LLAMAINDEX_PRS} PRs merged
-        </span>
-      </div>
-      <div className="h-1 bg-zinc-200 dark:bg-zinc-200/20 rounded-full overflow-hidden">
-        <div
-          className="h-full bg-sage rounded-full"
-          style={{
-            width: isHovered ? `${(prCount / LLAMAINDEX_PRS) * 100}%` : '100%',
-            transition: prCount > 0 ? 'width 50ms' : 'none',
-          }}
-        />
-      </div>
-      <p className="text-xs text-zinc-faded mt-3">
-        AWS Bedrock, Claude, Elasticsearch, Cohere, OpenAI, MCP Client, AI Agent Workflow
-      </p>
+      <ul className="space-y-5">
+        {contributions.map(({ project, prs, detail }) => (
+          <li key={project}>
+            <div className="flex justify-between items-center mb-1">
+              <span className="font-mono text-xs text-ink">{project}</span>
+              <span className="font-mono text-xs text-zinc-faded">{Math.round(shown * prs)} PRs merged</span>
+            </div>
+            <div className="h-1 bg-zinc-200 dark:bg-zinc-200/20 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-sage rounded-full"
+                style={{
+                  width: `${shown * (prs / MOST_PRS) * 100}%`,
+                  transition: isHovered && progress > 0 ? 'width 50ms' : 'none',
+                }}
+              />
+            </div>
+            <p className="text-xs text-zinc-faded mt-2">{detail}</p>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
