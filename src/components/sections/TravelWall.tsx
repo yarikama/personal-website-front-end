@@ -36,8 +36,9 @@ interface Photo {
 // (unsplash.com/photos/5sLNGV2EFRM). A collage laid along one long strip,
 // zigzagging high and low, some tilted and overlapping: it sets off from
 // Taoyuan airport with family, and ends on the plane wing, largest, just
-// before Ask. Every even-numbered print sits high and every odd one low,
-// which is also the way each pops in and out (see the pan below).
+// before the story in About. Every even-numbered print sits high and every
+// odd one low, which is also the way each pops in and out (see the pan
+// below).
 const PHOTOS: Photo[] = [
   {
     slug: 'taoyuan-airport',
@@ -188,7 +189,7 @@ function TravelPhoto({ photo, innerRef }: { photo: Photo; innerRef?: (el: HTMLDi
   )
 }
 
-// A collage of travel photos between the hero and Ask. The section pins to
+// A collage of travel photos between Ask and About. The section pins to
 // the screen and scrolling down pans the strip to the left, so the visitor
 // travels right through it; photos pop in and out alternately above and
 // below, and drift at slightly different speeds so overlapping ones
