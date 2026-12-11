@@ -5,6 +5,22 @@ import type { Turn } from '../hooks/useAsk'
 // marker ends up against its sentence.
 const MARKER = /[ \t]*\[([PNR]\d+)\]/g
 
+// Code blocks (closed, or still open at the end) and inline code: a marker
+// there is the answer showing what a citation looks like, so it stays as
+// written. The API leaves those out of the sources too.
+const CODE = /```[\s\S]*?(?:```|$)|`[^`\n]*`/g
+
+/** `text` with `replace` applied to the parts outside code only. */
+function outsideCode(text: string, replace: (prose: string) => string): string {
+  let out = ''
+  let last = 0
+  for (const match of text.matchAll(CODE)) {
+    out += replace(text.slice(last, match.index)) + match[0]
+    last = match.index + match[0].length
+  }
+  return out + replace(text.slice(last))
+}
+
 // The link a marker becomes while the answer streams: the sources are not
 // known until it ends.
 export const CITATION_PENDING = '#ask-cite-pending'
@@ -16,16 +32,18 @@ export const CITATION_PENDING = '#ask-cite-pending'
  */
 export function withCitations(turn: Turn, anchor: string): string {
   const numbers = new Map(turn.citations?.map((c, i) => [c.id, i + 1]))
-  return turn.answer.replace(MARKER, (_, id: string) => {
-    if (turn.status === 'streaming') return `[·](${CITATION_PENDING})`
-    const n = numbers.get(id)
-    return n ? `[${n}](#${anchor}-${n})` : ''
-  })
+  return outsideCode(turn.answer, (prose) =>
+    prose.replace(MARKER, (_, id: string) => {
+      if (turn.status === 'streaming') return `[·](${CITATION_PENDING})`
+      const n = numbers.get(id)
+      return n ? `[${n}](#${anchor}-${n})` : ''
+    }),
+  )
 }
 
 /** The answer with its markers taken out, until Markdown has loaded. */
 export function withoutCitations(answer: string): string {
-  return answer.replace(MARKER, '')
+  return outsideCode(answer, (prose) => prose.replace(MARKER, ''))
 }
 
 /**
