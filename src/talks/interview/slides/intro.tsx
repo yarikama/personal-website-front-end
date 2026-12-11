@@ -13,7 +13,7 @@ export const intro: SlideDef[] = [
     bare: true,
     notes: [
       "Hi, I'm Henry. Thanks for having me.",
-      'Finishing an M.C.S. at Rice. Before that, Industrial Engineering at NYCU with a CS minor.',
+      'M.C.S. @ Rice. Before that, Industrial Engineering at NYCU with a CS minor.',
       'Work: GenAI team lead at MaiAgent, where I joined as an intern, and a SWE internship at Google this summer.',
       'Industrial Engineering taught me to optimize whole workflows, not just algorithms. You will see it in both stories.',
       'If asked about the badges: Presidential Hackathon winner in 2024 (top 5 nationally, urban noise agent); Golden Peak Award 2025 for the MaiAgent platform; NYCU AI Workshop Outstanding Award (top 3 of 50, a multi-agent RAG tutoring system).',
@@ -42,7 +42,7 @@ export const intro: SlideDef[] = [
                 logo: '/rice-logo.png',
                 title: 'M.C.S., Computer Science',
                 place: 'Rice University · GPA 4.00 / 4.00',
-                period: 'Aug 2025 - Dec 2026 (expected)',
+                period: 'Aug 2025 - Dec 2026',
               },
               {
                 logo: '/NYCU-logo.png',
