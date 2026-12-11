@@ -8,7 +8,7 @@ export const SITE = 'https://www.yarikama.com'
 export const NAME = 'Henry Hsu'
 export const DEFAULT_TITLE = `${NAME} | Software Engineer, AI Infrastructure`
 export const DEFAULT_DESCRIPTION =
-  'Henry Hsu builds the infrastructure AI systems run on: LLM inference, backends and test infrastructure. Former Google SWE intern, now an M.C.S. student at Rice.'
+  'Henry Hsu builds the infrastructure AI systems run on: LLM inference, backends and test infrastructure. Former Google SWE intern, M.C.S. @ Rice.'
 export const DEFAULT_IMAGE = `${SITE}/og-image.png`
 
 export interface PageMeta {

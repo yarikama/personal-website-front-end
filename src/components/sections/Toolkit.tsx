@@ -25,7 +25,7 @@ const education = [
     school: 'Rice University',
     logo: '/rice-logo.png',
     gpa: 'GPA 4.0/4.0',
-    degree: 'M.C.S., Computer Science — 2025-2026 (Expected Dec.)',
+    degree: 'M.C.S., Computer Science — 2025-2026',
     detail: 'Database Implementation, Web Development, Big Data & ML',
   },
   {
