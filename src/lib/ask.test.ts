@@ -28,6 +28,21 @@ describe('withCitations', () => {
     )
   })
 
+  it('leaves markers inside code as written', () => {
+    // An answer on 2026-12-07 wrote ids "(such as `[P3]`)" as an example.
+    const done = turn('It checks ids (such as `[P3]`) [P1].\n\n```\n[R1]\n```', {
+      citations: [citation('P1')],
+    })
+    expect(withCitations(done, 'a')).toBe(
+      'It checks ids (such as `[P3]`)[1](#a-1).\n\n```\n[R1]\n```'
+    )
+  })
+
+  it('treats a code block still open while streaming as code', () => {
+    const streaming = turn('See [P1]\n```\n[N2]', { status: 'streaming' })
+    expect(withCitations(streaming, 'a')).toBe(`See[·](${CITATION_PENDING})\n\`\`\`\n[N2]`)
+  })
+
   it('leaves other brackets alone', () => {
     const done = turn('A list [1] and a link [x](y).', { citations: [] })
     expect(withCitations(done, 'a')).toBe('A list [1] and a link [x](y).')
@@ -37,6 +52,10 @@ describe('withCitations', () => {
 describe('withoutCitations', () => {
   it('takes the markers and their leading space out', () => {
     expect(withoutCitations('One [P1]. Two\t[R1].')).toBe('One. Two.')
+  })
+
+  it('leaves markers inside code', () => {
+    expect(withoutCitations('Ids like `[P3]` [P1].')).toBe('Ids like `[P3]`.')
   })
 })
 
