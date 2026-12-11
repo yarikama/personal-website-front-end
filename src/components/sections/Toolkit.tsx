@@ -9,8 +9,8 @@ import { usePrefersReducedMotion } from '../../hooks'
 const contributions = [
   {
     project: 'vLLM',
-    prs: 7,
-    detail: 'Multimodal inputs: video fps, NumPy and tensor images, PIL frames, Qwen3-VL, GLM',
+    prs: 8,
+    detail: 'Multimodal inputs: video fps, NumPy and tensor images, PIL frames, Qwen3-VL, GLM; GPU-side normalization for Cosmos3-Edge',
   },
   {
     project: 'LlamaIndex',
