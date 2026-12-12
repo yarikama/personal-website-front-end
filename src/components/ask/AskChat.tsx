@@ -318,31 +318,33 @@ export default function AskChat({ className = '', compact = false, autoFocus = f
           </button>
         )}
       </div>
-      {(turns.length > 0 || question.length > MAX_QUESTION - 100) && (
-        <div className={`${column} mx-auto mt-1.5 px-2 flex justify-between gap-4 text-xs text-zinc-faded`}>
+      <div className={`${column} mx-auto mt-1.5 px-2 flex justify-between gap-4 text-xs text-zinc-faded`}>
           {/* The model sees the last two turns: say so, and offer a way out
-              when the visitor moves on to something else. */}
-          {turns.length > 0 ? (
-            <p>
-              Remembers your last two questions for 30 minutes.{' '}
-              <button
-                type="button"
-                onClick={reset}
-                className="underline underline-offset-2 hover:text-sage-ink transition-colors"
-              >
-                Start over
-              </button>
-            </p>
-          ) : (
-            <p />
-          )}
+              when the visitor moves on to something else. Every question is
+              saved and Henry reads them (the admin's Questions page), so
+              say that too, before anything is typed. */}
+          <p className="text-pretty">
+            {turns.length > 0 && (
+              <>
+                Remembers your last two questions for 30 minutes.{' '}
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="underline underline-offset-2 hover:text-sage-ink transition-colors"
+                >
+                  Start over
+                </button>
+                .{' '}
+              </>
+            )}
+            Questions are saved, and Henry reads them to improve the answers.
+          </p>
           {question.length > MAX_QUESTION - 100 && (
             <p className="shrink-0 font-mono">
               {question.length}/{MAX_QUESTION}
             </p>
           )}
-        </div>
-      )}
+      </div>
     </form>
 
     {owls && <AskOwl mood={owlMood} logRef={log} formRef={form} />}
