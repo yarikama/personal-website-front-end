@@ -56,3 +56,18 @@ jobs:
         run: npm run check:contrast -- --changed origin/${{ github.base_ref }}
       - if: github.event_name != 'pull_request'
         run: npm run check:contrast
+
+  # The home page at phone sizes, in a real browser: the hero's scroll hint
+  # must stay clear of the photo, on one line (scripts/check-layout.mjs).
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check:layout

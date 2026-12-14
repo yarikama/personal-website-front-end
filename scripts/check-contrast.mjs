@@ -19,11 +19,11 @@
 // as they do on the site. Pages are opened several at a time
 // (CONTRAST_WORKERS, default 4, per theme).
 
-import { execFileSync, spawn } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { chromium } from 'playwright'
 import { codePages, inPool, pagesForChanges, slugsIn } from './contrast/pages.js'
 import { scan } from './contrast/scan.js'
+import { launch, startServer, stop } from './dev-server.js'
 
 const PORT = 5199
 const BASE = `http://localhost:${PORT}`
@@ -56,38 +56,13 @@ async function pages() {
   return touched.pages
 }
 
-function startServer() {
-  // Its own process group, so stopping it stops vite and not only npx
-  const server = spawn('npx', ['vite', '--port', String(PORT), '--strictPort'], {
-    // Not inherited: a stray server would hold this script's output open
-    stdio: ['ignore', 'pipe', 'pipe'],
-    detached: true,
-  })
-  return new Promise((resolve, reject) => {
-    server.stdout.on('data', (chunk) => {
-      if (String(chunk).includes('ready')) resolve(server)
-    })
-    server.on('exit', (code) => reject(new Error(`vite exited with ${code}`)))
-  })
-}
-
-// Playwright's own Chromium, or Google Chrome when that build isn't
-// installed (npx playwright install chromium fetches it)
-async function launch() {
-  try {
-    return await chromium.launch()
-  } catch {
-    return await chromium.launch({ channel: 'chrome' })
-  }
-}
-
 const paths = await pages()
 if (!paths.length) {
   console.log('No page to check')
   process.exit(0)
 }
 const browser = await launch()
-const server = await startServer()
+const server = await startServer(PORT)
 let total = 0
 let apiFailures = 0
 try {
@@ -151,11 +126,7 @@ try {
   }
 } finally {
   await browser.close()
-  try {
-    process.kill(-server.pid)
-  } catch {
-    // already gone
-  }
+  stop(server)
 }
 console.log(total ? `\n${total} pieces of text below WCAG AA across ${paths.length} pages` : `All text meets WCAG AA on ${paths.length} pages, light and dark`)
 if (apiFailures) console.warn(`${apiFailures} API requests failed; pages that read them were checked without that data`)

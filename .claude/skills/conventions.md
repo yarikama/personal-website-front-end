@@ -51,6 +51,7 @@
 - Experience 的釘住轉盤：最長的角色（MaiAgent，五條重點）在 900px 高的螢幕要放得下（面板高度最少 560、最多 780px，矮於 880px 的螢幕改用平鋪時間軸）。
 - 頁首導覽列在 1024px 寬仍是一行。
 - 頁面在 390px 寬不會左右捲動。
+- 首頁 hero 的「Scroll to explore」在手機上不碰到照片、維持一行：它在排版流裡、在照片下面，不要改回貼著 hero 底部的 absolute。`npm run check:layout` 檢查 280 到 430px 寬的手機、橫放的手機和桌面，CI 的 `layout` 工作每個 PR 都跑。
 - 技能表換行時逗號不落在行首。
 - `npx vitest run` 包含 `tests/design-rules.test.ts`，上面的字級、斜體、細線、字體規則違反時會失敗。
 
