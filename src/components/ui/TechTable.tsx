@@ -18,10 +18,14 @@ export default function TechTable({ data, className = '' }: TechTableProps) {
             <td>
               {row.items.map((item, idx) => (
                 <span key={item}>
-                  <span className="inline-block rounded-sm hover:bg-sage-ink hover:text-paper px-1 -mx-1 transition-colors duration-200 cursor-default">
-                    {item}
+                  {/* The comma stays on the item's line: a line may break only after it */}
+                  <span className="whitespace-nowrap">
+                    <span className="inline-block rounded-sm hover:bg-sage-ink hover:text-paper px-1 -mx-1 transition-colors duration-200 cursor-default">
+                      {item}
+                    </span>
+                    {idx < row.items.length - 1 && ','}
                   </span>
-                  {idx < row.items.length - 1 && ', '}
+                  {idx < row.items.length - 1 && ' '}
                 </span>
               ))}
             </td>
