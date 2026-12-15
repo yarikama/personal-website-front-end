@@ -277,6 +277,25 @@ body.dark {
   font-size: 0.75rem;
 }
 
+/* Side by side, the longest category and the longest item need about 305px
+   with the page's padding (2026-12-14), so a folding phone's 280px cover
+   screen scrolled sideways. Below 340px the category goes above its items.
+   npm run check:layout fails if the table outgrows the screen again. */
+@media (max-width: 339px) {
+  .tech-table td {
+    display: block;
+  }
+
+  .tech-table td:first-child {
+    padding-right: 0;
+    padding-bottom: 0.25rem;
+  }
+
+  .tech-table td:last-child {
+    padding-top: 0;
+  }
+}
+
 /* Hero Photo Interactive Styles */
 .hero-photo-container {
   position: relative;
