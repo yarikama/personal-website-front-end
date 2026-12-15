@@ -81,9 +81,15 @@ export default function Hero() {
   )
 
   return (
-    <section className="min-h-dvh flex items-center relative overflow-hidden">
-      <Container>
-        <div className="py-32 md:py-40 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+    // A column: the name and photo, centered in what the screen has left, then
+    // the scroll hint below them. The hint is in the flow, so when the two
+    // stack on a phone and run past the screen, it moves down with them
+    // instead of riding up into the photo.
+    <section className="min-h-dvh flex flex-col overflow-hidden">
+      <Container className="my-auto w-full">
+        {/* The bottom padding plus the hint's row (its 24px line and the 48px
+            under it) is the 160px a desktop has always had below the photo */}
+        <div className="pt-32 md:pt-40 pb-16 md:pb-22 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           {/* Left: Text content */}
           <div>
             <h1 className="font-serif font-light tracking-tight leading-[0.9] text-[clamp(4rem,12vw,10rem)] lg:text-[clamp(3rem,8vw,7rem)]">
@@ -131,13 +137,15 @@ export default function Hero() {
         </div>
       </Container>
 
-      <div className="absolute bottom-12 left-1/2 -translate-x-1/2">
-        <div className="flex items-center gap-4">
-          <div className="flex items-end gap-1">{[0, 1, 2, 3, 4].map(renderBar)}</div>
-          <div className="font-mono text-sm text-zinc-faded uppercase tracking-widest">
+      {/* One line: the label never wraps, and the gaps close up on a phone
+          so the row fits a 320px screen. Narrower than that, the bars go. */}
+      <div className="flex justify-center px-4 pb-12">
+        <div className="flex items-center gap-2 sm:gap-4">
+          <div className="flex items-end gap-1 max-[299px]:hidden">{[0, 1, 2, 3, 4].map(renderBar)}</div>
+          <div className="font-mono text-sm text-zinc-faded uppercase tracking-widest whitespace-nowrap">
             Scroll to explore
           </div>
-          <div className="flex items-end gap-1">{[5, 6, 7, 8, 9].map(renderBar)}</div>
+          <div className="flex items-end gap-1 max-[299px]:hidden">{[5, 6, 7, 8, 9].map(renderBar)}</div>
         </div>
       </div>
     </section>

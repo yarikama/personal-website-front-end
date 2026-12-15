@@ -17,10 +17,11 @@ npm run dev                 # http://localhost:5173
 | `npm test` | Vitest: the answer stream parser, citation links, image variants |
 | `npm run build` | Type-check with `tsc`, then build into `dist/` |
 | `npm run preview` | Serve the production build locally |
+| `npm run check:layout` | Opens the home page at phone sizes in Playwright and fails if the hero's scroll hint overlaps the photo or wraps |
 
 ## CI and deployment
 
-- **CI.** [GitHub Actions](../.github/workflows/ci.yml) runs lint, tests and the production build on every pull request and every push to `main`.
+- **CI.** [GitHub Actions](../.github/workflows/ci.yml) runs lint, tests and the production build on every pull request and every push to `main`, plus the layout check in a real browser.
 - **Previews.** Vercel builds a preview deployment for each pull request.
 - **Production.** Vercel deploys `main` to production.
 - **Vercel settings.** [`vercel.json`](../vercel.json) holds the single-page-app rewrite, a permanent redirect from the old `/archive` path to `/works`, and long-lived caching for the favicon.
